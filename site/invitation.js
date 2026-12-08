@@ -929,7 +929,7 @@ export function renderInvitation(root,data,options={}){
  function gardenOpen(){
    const v=stage.querySelector('.pm-light video');if(!v?.src){stage.classList.remove('pm-lit');return false;}
    stage.classList.add('pm-lit');v.pause();try{v.currentTime=0;}catch{}v.playbackRate=LIGHT_RATE;
-   const tap=performance.now();let mode='wait',lastT=0,lastNow=tap,anims=[];
+   const tap=performance.now();let mode='wait',lastT=0,lastNow=tap,anims=[],albumIn=false;
    const drop=()=>{mode='off';v.pause();stage.classList.remove('pm-lit');anims.forEach(a=>{try{a.play();}catch{}});clearTimeout(openingTimer);openingTimer=setTimeout(finishOpening,Math.max(0,LIGHT_END*1000-(performance.now()-tap)));};
    requestAnimationFrame(()=>{anims=stage.getAnimations?stage.getAnimations({subtree:true}).filter(a=>/^pm-/.test(a.animationName||'')&&a.effect?.getTiming?.().iterations!==Infinity):[];   // the opening's own; the garden's slow sway keeps its own time
    anims.forEach(a=>{a.pause();a.currentTime=0;});});
@@ -941,6 +941,8 @@ export function renderInvitation(root,data,options={}){
      else if(mode==='film'||mode==='tail'){mode='tail';T=lastT+(now-lastNow)/1000;}
      else{if(now-tap>700)return drop();T=0;}
      for(const a of anims)a.currentTime=T*1000;
+     // The photos at the top rise into place inside the bloom, so the light fades onto them (8 Dec).
+     if(T>=2.95&&!albumIn){albumIn=true;const h=stage.clientHeight;stage.querySelectorAll('#album .e-album-item:not(.is-in)').forEach(li=>{if(li.getBoundingClientRect().top<h){li.classList.add('is-in');albumIO?.unobserve(li);}});}
      if(T>=LIGHT_END)return finishOpening();
      requestAnimationFrame(tick);
    };
