@@ -1,0 +1,338 @@
+/* The photo booth. It borrows the couple's palette through --e-paper, --e-ink
+   and --e-gold, which the page sets from their own invitation, so it never
+   looks like a different product bolted on. */
+body.booth{margin:0;background:#0d140f;color:#f3ead6;
+ font-family:'Cormorant Garamond',Georgia,serif;overscroll-behavior:none}
+body.booth .loading-message{padding:40vh 24px;text-align:center;opacity:.7}
+
+.booth-stage{--gold:var(--e-gold,#c8a86a);--paper:var(--e-paper,#f4ecd8);--ink:var(--e-ink,#16221a);
+ position:fixed;inset:0;display:flex;flex-direction:column;
+ padding:max(10px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));
+ background:radial-gradient(120% 80% at 50% 0%,#1b2a20 0%,#0d140f 62%,#070c09 100%)}
+
+.booth-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0}
+.booth-back{display:inline-flex;align-items:center;gap:5px;text-decoration:none;flex-shrink:0;
+ color:var(--gold);font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;padding:8px 2px;
+ white-space:nowrap}
+.booth-back svg{width:16px;height:16px;flex-shrink:0}
+/* On a narrow phone the arrow alone is enough; the words would take the row. */
+@media(max-width:380px){.booth-back span{display:none}}
+.booth-couple{margin:0;font-size:13px;line-height:1.25;letter-spacing:.3px;color:#e9dcbe;
+ text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.booth-couple em{font-style:normal;color:var(--gold);margin:0 5px}
+
+/* The frame box is the photo: what the guest sees here is what is saved. */
+.booth-viewer{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;
+ justify-content:center;gap:12px;padding:10px 0}
+.booth-frame-box{position:relative;width:100%;max-width:min(100%,calc((100dvh - 290px) * var(--fa, .75)));
+ aspect-ratio:var(--fa, .75);border-radius:3px;overflow:hidden;background:#05100a;
+ box-shadow:0 1px 0 #ffffff14 inset,0 22px 50px -18px #000c,0 0 0 1px color-mix(in srgb,var(--gold) 34%,transparent)}
+.booth-video,.booth-result{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.booth-video.is-mirrored{transform:scaleX(-1)}
+.booth-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;
+ pointer-events:none;user-select:none}
+.booth-count{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;
+ font-size:96px;color:var(--paper);text-shadow:0 4px 24px #000a;opacity:0;transform:scale(.7)}
+.booth-count.is-on{animation:booth-tick 1s ease-out}
+@keyframes booth-tick{0%{opacity:0;transform:scale(1.4)}22%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.86)}}
+.booth-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.booth-flash.is-on{animation:booth-flash .32s ease-out}
+@keyframes booth-flash{0%{opacity:.86}100%{opacity:0}}
+.booth-note{margin:0;padding:0 8px;max-width:34rem;text-align:center;
+ font-size:13px;line-height:1.55;color:#c8bfa6}
+
+.booth-start,.booth-after{display:flex;flex-direction:column;align-items:center;gap:10px;flex-shrink:0;padding-bottom:4px}
+.booth-plain{background:none;border:0;color:#bdb49b;font-family:inherit;font-size:13px;
+ letter-spacing:.6px;padding:8px 10px;display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.booth-plain svg{width:17px;height:17px}
+.booth-plain:hover{color:var(--gold)}
+.booth-status{margin:2px 0 0;font-size:12.5px;color:var(--gold);min-height:1.2em}
+
+.booth-controls{display:flex;align-items:center;justify-content:center;gap:26px;flex-shrink:0;padding:6px 0 2px}
+.booth-round{width:46px;height:46px;border-radius:50%;flex-shrink:0;cursor:pointer;
+ display:grid;place-items:center;font-family:inherit;font-size:12px;letter-spacing:.4px;
+ color:var(--gold);background:#16241bcc;border:1px solid color-mix(in srgb,var(--gold) 38%,transparent);
+ box-shadow:0 1px 0 #ffffff14 inset,0 6px 18px -6px #000a;transition:transform .3s,border-color .3s}
+.booth-round svg{width:21px;height:21px}
+.booth-round:active{transform:scale(.93)}
+.booth-shutter{width:74px;height:74px;border-radius:50%;flex-shrink:0;cursor:pointer;padding:0;
+ background:transparent;border:2px solid color-mix(in srgb,var(--gold) 72%,transparent);
+ display:grid;place-items:center;box-shadow:0 0 22px -4px color-mix(in srgb,var(--gold) 46%,transparent);
+ transition:transform .28s}
+.booth-shutter span{width:58px;height:58px;border-radius:50%;display:block;
+ background:linear-gradient(160deg,var(--paper),color-mix(in srgb,var(--gold) 58%,var(--paper)));
+ box-shadow:0 2px 8px #0007;transition:transform .28s}
+.booth-shutter:active span{transform:scale(.88)}
+
+.booth-roll{flex-shrink:0;padding:6px 0 2px}
+.booth-roll h2{margin:0 0 7px;font-size:11px;letter-spacing:2.2px;text-transform:uppercase;color:#a99e84;font-weight:400}
+.booth-roll-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);
+ mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+.booth-roll-strip img{height:56px;width:42px;object-fit:cover;border-radius:2px;flex-shrink:0;
+ border:1px solid color-mix(in srgb,var(--gold) 34%,transparent)}
+
+.booth-stage .e-ornate-button{min-height:46px;padding:11px 22px;border-radius:3px;
+ background:linear-gradient(115deg,#22331fe8,#14231bec);color:#f0e2c0;
+ border:1px solid color-mix(in srgb,var(--gold) 46%,transparent);font-size:13.5px;letter-spacing:1.4px}
+.booth-stage .e-ornate-button svg{width:18px;height:18px;color:var(--gold)}
+
+@media(max-height:680px){
+ .booth-frame-box{max-width:calc((100dvh - 250px) * var(--fa, .75))}
+ .booth-roll{display:none}
+ .booth-shutter{width:64px;height:64px}.booth-shutter span{width:50px;height:50px}}
+
+@media(prefers-reduced-motion:reduce){
+ .booth-count.is-on,.booth-flash.is-on{animation:none}
+ .booth-count.is-on{opacity:1;transform:none}
+ .booth-round,.booth-shutter,.booth-shutter span{transition:none}}
+
+/* A design's own heading over the booth; shown only where the design dresses it. */
+.booth-heading{display:none}
+
+/* ── Song & Phaveeda (maroon designs) ──────────────────────────────────────
+   The booth as a page of their invitation: the cards' cream, the engraved
+   flowers along the top and birds along the bottom, the gold Moul title, and
+   the maroon and gold of the invitation's controls. */
+.booth-stage[data-variant^="maroon"]{--gold:#b5935c;--maroon:#5d0014;color:var(--maroon);
+ background:url('/assets/song-border-flowers.webp') top center/100% auto no-repeat,
+  url('/assets/song-border-birds.webp') bottom center/100% auto no-repeat,#fffdf0}
+.booth-stage[data-variant^="maroon"] .booth-back{color:var(--maroon);font:700 10px/1.4 WeddingSerif,Georgia,serif;letter-spacing:2px;
+ background:#fffdf0d9;border-radius:20px;padding:8px 12px}
+.booth-stage[data-variant^="maroon"] .booth-couple{color:var(--maroon);background:#fffdf0d9;border-radius:12px;padding:4px 10px;
+ font:400 15px/1.25 WeddingSerif,Georgia,serif}
+.booth-stage[data-variant^="maroon"] .booth-couple em{color:var(--gold)}
+.booth-stage[data-variant^="maroon"] .booth-heading{display:flex;flex-direction:column;align-items:center;margin:6px 0 0;flex-shrink:0}
+.booth-stage[data-variant^="maroon"] .booth-heading h1{margin:0;font:400 21px/1.5 WeddingKhmer,serif;
+ background:linear-gradient(100deg,#85601f,#a5772d 20%,#c4933f 36%,#e0b45e 46%,#c4933f 56%,#9a6d27 70%,#85601f);
+ -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+ filter:drop-shadow(0 1px 0 #fffaf0)}
+.booth-stage[data-variant^="maroon"] .booth-heading span{font:700 9.5px/1.6 WeddingSerif,Georgia,serif;letter-spacing:3.4px;
+ text-transform:uppercase;color:#9c7f4b}
+/* The frame box is a print on the table: no dark well, a soft shadow beneath. */
+.booth-stage[data-variant^="maroon"] .booth-frame-box{background:#efe6d2;border-radius:2px;
+ max-width:min(100%,calc((100dvh - 330px) * var(--fa, .75)));
+ box-shadow:0 18px 34px -16px #3a000c66,0 2px 6px #3a000c26,0 0 0 1px #d9c9a3}
+.booth-stage[data-variant^="maroon"] .booth-note{color:#6b4a2a;font:italic 400 14px/1.45 WeddingSerif,Georgia,serif;text-align:center;
+ max-width:320px;margin:0}
+.booth-stage[data-variant^="maroon"] .booth-plain{color:var(--maroon)}
+.booth-stage[data-variant^="maroon"] .booth-round{background:#fffdf0;color:var(--maroon);border:1px solid #d9c9a3;
+ box-shadow:0 6px 14px -8px #3a000c66}
+.booth-stage[data-variant^="maroon"] .booth-shutter{background:radial-gradient(circle at 50% 38%,#fff7e4,#e8cf9b 60%,#c49a52);
+ box-shadow:0 0 0 3px #fffdf0,0 0 0 5px #b5935c,0 12px 24px -10px #3a000c80}
+.booth-stage[data-variant^="maroon"] .booth-status,.booth-stage[data-variant^="maroon"] .booth-roll h2{color:var(--maroon)}
+/* The shutter: a gold ring round a cream button. */
+.booth-stage[data-variant^="maroon"] .booth-shutter{background:#fffdf0;border:2px solid #b5935c;box-shadow:0 10px 22px -10px #3a000c80}
+.booth-stage[data-variant^="maroon"] .booth-shutter span{background:radial-gradient(circle at 50% 36%,#fff7e4,#e6c98f 62%,#b98a3c);box-shadow:0 2px 6px #3a000c40}
+/* The invitation's buttons: cream, a gold rule, maroon words. */
+.booth-stage[data-variant^="maroon"] .e-ornate-button{background:#fffdf0;color:var(--maroon);border:1px solid #b5935c;
+ font:400 15px/1.2 WeddingSerif,Georgia,serif;letter-spacing:.4px;box-shadow:0 10px 22px -12px #3a000c66}
+.booth-stage[data-variant^="maroon"] .booth-roll-strip img{border-color:#d9c9a3}
+/* The photo never gives up its shape to the buttons below it. */
+.booth-frame-box{flex-shrink:0}
+.booth-stage[data-variant^="maroon"] .booth-couple{display:none}
+.booth-stage[data-variant^="maroon"] .booth-head{justify-content:flex-start}
+.booth-stage[data-variant^="maroon"] .booth-after:not([hidden]){display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 10px}
+.booth-stage[data-variant^="maroon"] .booth-after .booth-status{flex-basis:100%;text-align:center;margin:0}
+.booth-stage[data-variant^="maroon"] .booth-after .booth-retake{flex-basis:100%}
+.booth-stage[data-variant^="maroon"] .booth-roll{display:none}
+/* After the photo: the picture a little smaller so the heading keeps its
+   place, the note gone, Save and Share side by side and "Take another" under. */
+.booth-stage[data-variant^="maroon"]:has(.booth-after:not([hidden])) .booth-frame-box{max-width:min(100%,calc((100dvh - 360px) * var(--fa, .75)))}
+.booth-stage[data-variant^="maroon"]:has(.booth-after:not([hidden])) .booth-note{display:none}
+.booth-stage[data-variant^="maroon"] .booth-after:not([hidden]){display:grid;grid-template-columns:auto auto;justify-content:center;gap:10px}
+.booth-stage[data-variant^="maroon"] .booth-after .e-ornate-button{min-height:42px;padding:9px 16px;font-size:14px}
+.booth-stage[data-variant^="maroon"] .booth-after .booth-retake,.booth-stage[data-variant^="maroon"] .booth-after .booth-status{grid-column:1/-1;justify-self:center}
+.booth-stage[data-variant^="maroon"] .booth-after .booth-share[hidden]+.booth-retake{grid-column:1/-1}
+
+/* Posting the photo to the couple's wall. */
+.booth-post-form{display:flex;flex-direction:column;gap:8px;width:100%;max-width:320px;margin:0 auto}
+.booth-post-form input,.booth-post-form textarea{width:100%;box-sizing:border-box;padding:9px 11px;border-radius:2px;
+ border:1px solid color-mix(in srgb,var(--gold) 50%,transparent);background:#fffdf0;color:#3a2a1a;font:400 15px/1.4 WeddingSerif,Georgia,serif}
+.booth-post-note{margin:0;font-size:12.5px;line-height:1.4;opacity:.8;text-align:center}
+.booth-stage[data-variant^="maroon"] .booth-post-form{grid-column:1/-1}
+.booth-stage[data-variant^="maroon"] .booth-post-form input,.booth-stage[data-variant^="maroon"] .booth-post-form textarea{border-color:#d9c9a3;color:var(--maroon)}
+.booth-stage[data-variant^="maroon"] .booth-post-note{color:#6b4a2a}
+.booth-stage[data-variant^="maroon"] .booth-post{grid-column:1/-1;justify-self:center}
+/* While a guest writes their message: the photo smaller, Save and Share set aside. */
+.booth-stage:has(.booth-post-form:not([hidden])) .booth-frame-box{max-width:min(100%,calc((100dvh - 470px) * var(--fa, .75)))}
+.booth-stage:has(.booth-post-form:not([hidden])) :is(.booth-save,.booth-share,.booth-note){display:none!important}
+
+
+/* ── The buttons: a royal cartouche ────────────────────────────────────────
+   A cream plate with ogee points at each end, edged in gold, with a running
+   stitch of gold just inside and stitched knots at the points — embroidery
+   on a seal plate. Drawn as one picture cut into three: the two ends keep
+   their shape, the middle repeats whole stitches, so it fits any label
+   without stretching a stitch. The shadow follows the shape. */
+.e-maroon-botanical .e-ornate-button,.booth-stage[data-variant^="maroon"] .e-ornate-button{
+ background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline-offset:4px;
+ isolation:isolate;overflow:visible;height:50px;min-height:50px;padding:0 38px;gap:9px;white-space:nowrap;
+ color:var(--maroon,#5d0014)!important;font:400 15.5px/1 WeddingSerif,Georgia,serif;letter-spacing:.5px;
+ filter:drop-shadow(0 8px 10px #5d00141f) drop-shadow(0 1px 2px #5d001424)}
+.e-maroon-botanical .e-ornate-button:before,.booth-stage[data-variant^="maroon"] .e-ornate-button:before{
+ content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+ border-style:solid;border-color:transparent;border-width:0 30px;
+ border-image-source:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 98 50%22%3E%3Cdefs%3E%3ClinearGradient id=%22f%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23fffdf6%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f3e7cc%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M2 25C8 25 12 14 18 9Q21 4 27 4H71Q77 4 80 9C86 14 90 25 96 25C90 25 86 36 80 41Q77 46 71 46H27Q21 46 18 41C12 36 8 25 2 25Z%22 fill=%22url(%23f)%22 stroke=%22%23b5935c%22 stroke-width=%221.1%22/%3E%3Cg fill=%22none%22 stroke=%22%23b5935c%22 stroke-width=%22.9%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M30 8.5H68M30 41.5H68%22 stroke-dasharray=%222.2 1.6%22/%3E%3Cpath d=%22M30 8.5H28Q24 8.5 21.5 12C17 16.5 14 25 9 25C14 25 17 33.5 21.5 38Q24 41.5 28 41.5H30%22 stroke-dasharray=%222.2 1.6%22/%3E%3Cpath d=%22M68 8.5H70Q74 8.5 76.5 12C81 16.5 84 25 89 25C84 25 81 33.5 76.5 38Q74 41.5 70 41.5H68%22 stroke-dasharray=%222.2 1.6%22/%3E%3C/g%3E%3Cg fill=%22%23b5935c%22%3E%3Ccircle cx=%2214.5%22 cy=%2225%22 r=%221.4%22/%3E%3Ccircle cx=%2218.5%22 cy=%2221.6%22 r=%22.8%22/%3E%3Ccircle cx=%2218.5%22 cy=%2228.4%22 r=%22.8%22/%3E%3Ccircle cx=%2283.5%22 cy=%2225%22 r=%221.4%22/%3E%3Ccircle cx=%2279.5%22 cy=%2221.6%22 r=%22.8%22/%3E%3Ccircle cx=%2279.5%22 cy=%2228.4%22 r=%22.8%22/%3E%3C/g%3E%3C/svg%3E");border-image-slice:0 30 fill;border-image-width:0 30px;border-image-repeat:round stretch}
+.e-maroon-botanical .e-ornate-button svg,.booth-stage[data-variant^="maroon"] .e-ornate-button svg{color:#b5935c!important}
+
+@media(hover:hover){.e-maroon-botanical .e-ornate-button:hover,.booth-stage[data-variant^="maroon"] .e-ornate-button:hover{
+ filter:drop-shadow(0 12px 14px #5d001429) drop-shadow(0 2px 3px #5d00142e)}}
+.e-maroon-botanical .e-ornate-button:disabled,.booth-stage[data-variant^="maroon"] .e-ornate-button:disabled{opacity:.6;cursor:default}
+.booth-stage[data-variant^="maroon"] .e-ornate-button:after{content:none!important;display:none!important;animation:none!important}
+
+/* ── Alex & Borasy, the painted invitation (navy baroque) ──────────────────
+   The booth as a page of their invitation: cream paper inside the front
+   card's navy damask frame with gilt corners (nb-frame.webp, the couple's own
+   artwork), the Moul title over the serif one, the photo laid on the page as a
+   print, navy and gold controls. Scoped to the painted version, which is the
+   one that carries e-house-controls. */
+body.booth:has(.booth-stage[data-variant="navy-baroque"].e-house-controls){background:#1c2b4a}
+.booth-stage[data-variant="navy-baroque"].e-house-controls{--gold:#b08a5a;--navy:#1c2b4a;color:var(--navy);
+ padding:max(26px,calc(env(safe-area-inset-top) + 16px)) 26px max(26px,calc(env(safe-area-inset-bottom) + 16px));
+ background:#fefdf6}
+.booth-stage[data-variant="navy-baroque"].e-house-controls::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+ border:solid transparent;border-width:46px;border-image:url('/assets/nb-frame.webp') 360 / 46px stretch}
+.booth-stage[data-variant="navy-baroque"].e-house-controls>*{position:relative;z-index:1}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-couple{display:none}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-head{justify-content:flex-start;padding:4px 0 0 4px}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-heading{display:flex;flex-direction:column;align-items:center;margin:4px 0 0;flex-shrink:0}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-heading h1{margin:0;font:400 clamp(19px,5.6cqw,23px)/1.7 CoverMoul,WeddingKhmer,serif;color:#856139;letter-spacing:0}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-heading span{margin-top:4px;font:600 clamp(19px,5.4cqw,22px)/1.2 WeddingSerif,Georgia,serif;color:#7a5631;letter-spacing:.01em}
+/* The photo as a print laid on the page. */
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-frame-box{background:#efe9db;border-radius:1px;
+ max-width:min(100%,calc((100dvh - 350px) * var(--fa, .75)));
+ box-shadow:0 18px 30px -16px #1c2b4a66,0 2px 6px #1c2b4a26,0 0 0 1px #d9c6a3}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-note{max-width:300px;font:italic 400 14.5px/1.5 WeddingSerif,Georgia,serif;color:#4a5570}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-status{color:#7a5631;font:italic 400 14px/1.4 WeddingSerif,Georgia,serif}
+/* Camera controls: cream rounds with a gold rule; the shutter a navy enamel
+   button in a gold ring. */
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-round{background:#fefdf6;color:var(--navy);border:1px solid #c9a676;
+ box-shadow:0 6px 14px -8px #1c2b4a66;font:600 13px/1 WeddingSerif,Georgia,serif}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-round[aria-pressed="true"]{background:var(--navy);color:#f3e4c4}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-shutter{background:#fefdf6;border:2px solid #b08a5a;box-shadow:0 0 0 4px #fefdf6,0 0 0 5px #c9a67699,0 12px 22px -10px #1c2b4a88}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-shutter span{background:radial-gradient(circle at 50% 34%,#3a5080,#1c2b4a 62%,#121c33);box-shadow:inset 0 0 0 2px #b08a5a99,0 2px 6px #1c2b4a55}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-roll h2{color:#a07c52;font:600 10px/1.4 WeddingSerif,Georgia,serif;letter-spacing:.24em}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-roll-strip img{border-color:#d9c6a3}
+/* After the photo: smaller print, the note set aside, actions in a tidy grid. */
+.booth-stage[data-variant="navy-baroque"].e-house-controls:has(.booth-after:not([hidden])) .booth-frame-box{max-width:min(100%,calc((100dvh - 420px) * var(--fa, .75)))}
+.booth-stage[data-variant="navy-baroque"].e-house-controls:has(.booth-after:not([hidden])) .booth-note{display:none}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-after:not([hidden]){display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-after :is(.booth-retake,.booth-status,.booth-post-form){flex-basis:100%;text-align:center;justify-content:center}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-post-form input,
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-post-form textarea{background:#fffdf8;border:1px solid #d9c6a3;color:var(--navy);text-align:center}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-post-note{color:#4a5570;font-style:italic}
+@media(max-height:700px){.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-frame-box{max-width:min(100%,calc((100dvh - 320px) * var(--fa, .75)))}}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-roll{display:none}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-after .e-ornate-button{min-height:44px}
+/* No generic box behind the cartouche buttons; the actions after a photo in a
+   two-by-two grid, each button its own width. */
+.booth-stage[data-variant="navy-baroque"].e-house-controls :is(.e-ornate-button,.booth-plain){border-color:transparent!important;outline:0;border-radius:0}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-after:not([hidden]){display:grid;grid-template-columns:auto auto;justify-content:center;justify-items:center;align-items:center;gap:8px 8px}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-after>*{flex-basis:auto!important;width:auto}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-after :is(.booth-status,.booth-post-form){grid-column:1/-1;width:100%}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-after .booth-share[hidden]~.booth-post{grid-column:auto}
+.booth-stage[data-variant="navy-baroque"].e-house-controls:has(.booth-after:not([hidden])) .booth-frame-box{max-width:min(100%,calc((100dvh - 440px) * var(--fa, .75)))}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-after .e-ornate-button{white-space:nowrap}
+/* Room for a taller frame (the window follows its shape): the print never
+   rides up over the title. */
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-frame-box{max-width:min(100%,calc((100dvh - 410px) * var(--fa, .75)))}
+.booth-stage[data-variant="navy-baroque"].e-house-controls:has(.booth-after:not([hidden])) .booth-frame-box{max-width:min(100%,calc((100dvh - 450px) * var(--fa, .75)))}
+@media(max-height:700px){.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-frame-box{max-width:min(100%,calc((100dvh - 360px) * var(--fa, .75)))}}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-after .booth-plain{white-space:nowrap}
+
+.booth-crest{display:none}
+/* Alex & Borasy's booth, dressed as their invitation (3 Nov: "very plain",
+   the title "stacked"): the painted rotunda wash of their invitation fading
+   into the cream, their crest at the head, the Khmer title on one line with
+   the English as small spaced capitals beneath, and a fine gold rule; the
+   print on the page with a gold mat. */
+.booth-stage[data-variant="navy-baroque"].e-house-controls{
+ background-color: #fefbf2;
+ background-image: linear-gradient(to bottom, #fffdf520, #fffdf559), url("/assets/nv-booth-cream-damask.webp");
+ background-size: auto, 146px auto;
+ background-position: center, center top;
+ background-repeat: no-repeat, repeat}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-head{padding:2px 0 0 2px}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-heading{margin:10px 0 4px}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-crest{display:block;width:clamp(64px,18.5vw,80px);height:auto;margin:0 auto 6px;filter:drop-shadow(0 3px 8px #1c2b4a26)}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-heading h1{white-space:nowrap;font-size:clamp(19px,5.4vw,22px)!important;line-height:1.6!important}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-heading span{margin-top:2px;font:600 10.5px/1.4 WeddingSerif,Georgia,serif!important;letter-spacing:.32em!important;text-transform:uppercase;color:#a07c52!important;
+ display:flex;align-items:center;gap:10px}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-heading span::before,.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-heading span::after{content:'';width:34px;height:1px;background:#c9a676}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-frame-box{max-width:min(100%,calc((100dvh - 410px) * var(--fa, .75)))!important;
+ box-shadow:0 0 0 6px #fffdf7,0 0 0 7px #c9a676,0 22px 34px -18px #1c2b4a73,0 3px 8px #1c2b4a1f!important;margin-top:8px}
+.booth-stage[data-variant="navy-baroque"].e-house-controls:has(.booth-after:not([hidden])) .booth-frame-box{max-width:min(100%,calc((100dvh - 470px) * var(--fa, .75)))!important}
+@media(max-height:720px){
+ .booth-stage[data-variant="navy-baroque"].e-house-controls .booth-crest{width:56px;margin-bottom:2px}
+ .booth-stage[data-variant="navy-baroque"].e-house-controls .booth-heading{margin-top:4px}
+ .booth-stage[data-variant="navy-baroque"].e-house-controls .booth-frame-box{max-width:min(100%,calc((100dvh - 360px) * var(--fa, .75)))!important}}
+/* The print starts below the heading (it centred itself and rode up over the
+   title on shorter screens). */
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-viewer{justify-content:flex-start;padding-top:14px}
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-frame-box{max-width:min(100%,calc((100dvh - 470px) * var(--fa, .75)))!important;margin-top:0}
+.booth-stage[data-variant="navy-baroque"].e-house-controls:has(.booth-after:not([hidden])) .booth-frame-box{max-width:min(100%,calc((100dvh - 520px) * var(--fa, .75)))!important}
+@media(max-height:720px){.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-frame-box{max-width:min(100%,calc((100dvh - 420px) * var(--fa, .75)))!important}}
+
+.booth-stage[data-variant="navy-baroque"].e-house-controls .booth-frame-box:has(.booth-frame) {
+  border-radius: 0;
+  box-shadow: 0 12px 24px -16px #1c2b4a66 !important;
+}
+
+/* ── Vun Phanith & Puth Monika, the ivory garden ─────────────────────────────
+   (the user, 8 Dec: "can you work on the photobooth page"). The booth as a page
+   of their invitation: ivory paper inside their card's gold double rule with
+   fleur corners (pm-frame.png), their damask scroll across the top and their
+   gardens in the foot corners, their crest over the Moul title; the photo laid
+   on the page as a print in their own frame (pm-booth-frame.png, composed from
+   their file by scripts/garden_booth_frame.py). Buttons are the invitation's own
+   (the booth carries e-garden, so the garden-hand button rules apply). */
+body.booth:has(.booth-stage[data-variant="ivory-garden"]){background:#fffef3}
+.booth-stage[data-variant="ivory-garden"].e-house-controls{--gold:#b58b4b;--ink:#6b4e2c;color:var(--ink);
+ padding:max(34px,calc(env(safe-area-inset-top) + 22px)) 34px max(34px,calc(env(safe-area-inset-bottom) + 22px));
+ background:url('/assets/pm-scroll.webp') center top/max(140%,560px) auto no-repeat,
+  url('/assets/pm-garden-bl-ink.webp') left bottom/min(58%,340px) auto no-repeat,url('/assets/pm-garden-br-ink.webp') right bottom/min(58%,340px) auto no-repeat,#fffef3}
+.booth-stage[data-variant="ivory-garden"].e-house-controls::before{content:'';position:fixed;inset:6px;z-index:0;pointer-events:none;
+ border:solid transparent;border-width:clamp(44px,13vw,56px);border-image:url('/assets/pm-frame.png') 190 / clamp(44px,13vw,56px) stretch}
+.booth-stage[data-variant="ivory-garden"].e-house-controls>*{position:relative;z-index:1}
+.booth-stage[data-variant="ivory-garden"].e-house-controls .booth-couple{display:none}
+.booth-stage[data-variant="ivory-garden"].e-house-controls .booth-head{justify-content:flex-start;padding:2px 0 0 2px}
+.booth-stage[data-variant="ivory-garden"].e-house-controls .booth-heading{display:flex;flex-direction:column;align-items:center;margin:8px 0 4px;flex-shrink:0}
+.booth-stage[data-variant="ivory-garden"].e-house-controls .booth-crest{display:block;width:clamp(60px,17vw,76px);height:auto;margin:0 auto 6px}
+.booth-stage[data-variant="ivory-garden"].e-house-controls .booth-heading h1{margin:0;white-space:nowrap;font:400 clamp(18px,5.2vw,21px)/1.7 CoverMoul,WeddingKhmer,serif;color:#a07a3e;letter-spacing:0}
+.booth-stage[data-variant="ivory-garden"].e-house-controls .booth-heading span{margin-top:2px;display:flex;align-items:center;gap:10px;
+ font:600 10.5px/1.4 'Cinzel',WeddingSerif,Georgia,serif;letter-spacing:.3em;text-transform:uppercase;color:#a07a3e}
+.booth-stage[data-variant="ivory-garden"].e-house-controls .booth-heading span::before,.booth-stage[data-variant="ivory-garden"].e-house-controls .booth-heading span::after{content:'';width:32px;height:1px;background:#c9a676}
+/* the print starts below the heading, and keeps room for the controls */
+.booth-stage[data-variant="ivory-garden"].e-house-controls .booth-viewer{justify-content:flex-start;padding-top:12px}
+.booth-stage[data-variant="ivory-garden"].e-house-controls .booth-frame-box{background:#f3ecd9;border-radius:0;max-width:min(100%,calc((100dvh - 440px) * var(--fa, .8)));
+ box-shadow:0 14px 26px -16px #56371470,0 2px 6px #5637141f!important}
+.booth-stage[data-variant="ivory-garden"].e-house-controls:has(.booth-after:not([hidden])) .booth-frame-box{max-width:min(100%,calc((100dvh - 500px) * var(--fa, .8)))}
+.booth-stage[data-variant="ivory-garden"].e-house-controls .booth-note{max-width:300px;font:italic 400 14.5px/1.5 WeddingSerif,Georgia,serif;color:#6b4e2c}
+.booth-stage[data-variant="ivory-garden"].e-house-controls:has(.booth-after:not([hidden])) .booth-note{display:none}
+.booth-stage[data-variant="ivory-garden"].e-house-controls .booth-status{color:#8f6a32;font:italic 400 14px/1.4 WeddingSerif,Georgia,serif}
+/* camera controls: ivory rounds with a gold rule; the shutter their gold seal's tone in a gold ring */
+.booth-stage[data-variant="ivory-garden"].e-house-controls .booth-round{background:#fffef3!important;color:var(--ink)!important;border:1px solid #c9a676!important;box-shadow:0 6px 14px -8px #56371466!important;font:600 13px/1 WeddingSerif,Georgia,serif!important}
+.booth-stage[data-variant="ivory-garden"].e-house-controls .booth-round[aria-pressed="true"]{background:var(--ink)!important;color:#fbf3df!important}
+.booth-stage[data-variant="ivory-garden"].e-house-controls .booth-shutter{background:#fffef3!important;border:2px solid #b58b4b!important;box-shadow:0 0 0 4px #fffef3,0 0 0 5px #c9a67699,0 12px 22px -10px #56371488!important}
+.booth-stage[data-variant="ivory-garden"].e-house-controls .booth-shutter span{background:radial-gradient(circle at 50% 34%,#e8cf9b,#b58b4b 62%,#8a6630);box-shadow:inset 0 0 0 2px #fffef399,0 2px 6px #56371455}
+.booth-stage[data-variant="ivory-garden"].e-house-controls .booth-roll{display:none}
+/* after the photo: actions in a tidy grid, each its own width */
+.booth-stage[data-variant="ivory-garden"].e-house-controls .booth-after:not([hidden]){display:grid;grid-template-columns:auto auto;justify-content:center;justify-items:center;align-items:center;gap:8px}
+.booth-stage[data-variant="ivory-garden"].e-house-controls .booth-after :is(.booth-status,.booth-post-form,.booth-retake){grid-column:1/-1}
+.booth-stage[data-variant="ivory-garden"].e-house-controls .booth-after .e-ornate-button{white-space:nowrap;min-height:44px}
+.booth-stage[data-variant="ivory-garden"].e-house-controls .booth-post-form input,.booth-stage[data-variant="ivory-garden"].e-house-controls .booth-post-form textarea{background:#fffdf6;border:1px solid #d9c6a3;color:var(--ink);text-align:center}
+.booth-stage[data-variant="ivory-garden"].e-house-controls .booth-post-note{color:#6b4e2c;font-style:italic}
+.booth-stage[data-variant="ivory-garden"].e-house-controls .booth-start{gap:10px}
+.booth-stage[data-variant="ivory-garden"].e-house-controls .booth-start>*{outline:0}
+.booth-stage[data-variant="ivory-garden"].e-house-controls .booth-start{border:0!important;box-shadow:none!important;background:none!important}
+@media(max-height:720px){
+ .booth-stage[data-variant="ivory-garden"].e-house-controls{padding-top:max(26px,calc(env(safe-area-inset-top) + 16px));padding-bottom:max(26px,calc(env(safe-area-inset-bottom) + 16px))}
+ .booth-stage[data-variant="ivory-garden"].e-house-controls .booth-crest{display:none}
+ .booth-stage[data-variant="ivory-garden"].e-house-controls .booth-heading{margin:2px 0 0}
+ .booth-stage[data-variant="ivory-garden"].e-house-controls .booth-viewer{padding-top:8px}
+ .booth-stage[data-variant="ivory-garden"].e-house-controls .booth-frame-box{max-width:min(100%,calc((100dvh - 350px) * var(--fa, .8)))}
+ .booth-stage[data-variant="ivory-garden"].e-house-controls .booth-note{font-size:13px;margin:6px auto 4px}
+ .booth-stage[data-variant="ivory-garden"].e-house-controls .booth-start{gap:6px}
+}

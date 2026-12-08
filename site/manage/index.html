@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#fbf9f5"><title>Guest manager · for the couple</title>
+<style>
+/* The couple's guest manager. One template for every invitation: its colours
+   are the invitation's own (--band, --paper, --ink, --gold, set from
+   invitation.json's style by manage.js), its type the invitation's serif and
+   Khmer faces. */
+@font-face{font-family:MSerif;src:url('/fonts/cormorant-garamond.ttf') format('truetype');font-weight:300 700;font-display:swap}
+@font-face{font-family:MKhmer;src:url('/fonts/noto-serif-khmer.ttf') format('truetype');font-display:swap;size-adjust:92%}
+@font-face{font-family:MMoul;src:url('/fonts/moul.ttf') format('truetype');font-display:swap}
+:root{--paper:#fbf9f5;--ink:#4a4440;--gold:#b08a5a;
+ /* The invitation's signature colour (the band), the main buttons' fill and the
+    text on each: manage.js sets all four from invitation.json's style. */
+ --band:var(--ink);--on-band:var(--paper);--fill:var(--ink);--on-fill:var(--paper);
+ --line:color-mix(in srgb,var(--gold) 32%,transparent);--soft:color-mix(in srgb,var(--ink) 62%,var(--paper));
+ --card:color-mix(in srgb,#fff 70%,var(--paper));--wash:color-mix(in srgb,var(--gold) 9%,var(--paper));
+ --serif:MSerif,'Cormorant Garamond',Georgia,MKhmer,serif;--khmer:MKhmer,'Noto Serif Khmer','Khmer OS',serif}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+/* Unseen until manage.js has put on the invitation's own colours (.dressed), so
+   the template's defaults never flash; shown anyway after 4s if the script fails. */
+html:not(.dressed) body{opacity:0;animation:m-show 0s 4s forwards}
+@keyframes m-show{to{opacity:1}}
+html.dressed body{opacity:1;transition:opacity .25s ease}
+body{margin:0;color:var(--ink);font:400 17px/1.5 var(--serif);-webkit-font-smoothing:antialiased;
+ padding:0 0 max(40px,env(safe-area-inset-bottom))}
+:lang(km){font-family:var(--khmer);letter-spacing:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:is(button,a,input,textarea,summary):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* The header: the couple's own band, their crest, their names. */
+.top{background:var(--band);color:var(--on-band);text-align:center;padding:max(26px,calc(env(safe-area-inset-top) + 18px)) 20px 30px;position:relative}
+.top::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:4px;
+ background:linear-gradient(var(--gold),var(--gold)) 0 0/100% 1px no-repeat,linear-gradient(var(--gold),var(--gold)) 0 3px/100% 1px no-repeat}
+.crest{display:block;width:74px;height:auto;margin:0 auto 8px;filter:drop-shadow(0 6px 14px #0006)}
+.eyebrow{margin:0;font:600 11px/1.4 var(--serif);letter-spacing:.28em;text-transform:uppercase;color:color-mix(in srgb,var(--gold) 70%,var(--on-band))}
+h1{margin:4px 0 2px;font:500 clamp(28px,8vw,38px)/1.15 var(--serif)}
+.date{margin:0;font-size:15px;opacity:.82;letter-spacing:.06em}
+
+main{max-width:720px;margin:0 auto;padding:0 16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:-18px 0 22px;position:relative;z-index:1}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center;box-shadow:0 10px 24px -18px color-mix(in srgb,var(--ink) 60%,transparent)}
+.stat b{display:block;font:500 28px/1 var(--serif);font-variant-numeric:lining-nums}
+.stat[hidden]{display:none}
+/* Five at a glance (with RSVP, wishes and photos): three, then two. */
+.stats:has(.stat:nth-child(4):not([hidden])):has(.stat:nth-child(5):not([hidden])):not(:has(.stat[hidden])){grid-template-columns:repeat(6,1fr)}
+.stats:has(.stat:nth-child(4):not([hidden])):not(:has(.stat[hidden]))>.stat{grid-column:span 2}
+.stats:has(.stat:nth-child(4):not([hidden])):not(:has(.stat[hidden]))>.stat:nth-child(n+4){grid-column:span 3}
+#replies .when{display:block;font-size:12.5px;color:var(--soft)}
+.stats:has(.stat[hidden]){grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+.chips:empty{display:none}
+.card[hidden]{display:none}
+.stat span{display:block;margin-top:5px;font:600 10.5px/1.3 var(--serif);letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 18px;margin:0 0 18px;
+ box-shadow:0 14px 30px -26px color-mix(in srgb,var(--ink) 70%,transparent)}
+h2{margin:0;font:500 24px/1.2 var(--serif)}
+.sub{margin:4px 0 16px;color:var(--soft);font-size:15.5px}
+.row-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* English / Khmer: two lists, chosen like tabs. */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 16px;border-radius:999px;background:var(--wash);border:1px solid var(--line)}
+.tab{border:0;border-radius:999px;padding:9px 10px;background:none;font-weight:600;font-size:15px;color:var(--soft);display:flex;align-items:center;justify-content:center;gap:8px}
+.tab[aria-selected="true"]{background:var(--fill);color:var(--on-fill);box-shadow:0 4px 12px -6px color-mix(in srgb,var(--fill) 80%,transparent)}
+.tab small{font:600 12px/1 var(--serif);padding:3px 7px;border-radius:999px;background:color-mix(in srgb,currentColor 14%,transparent)}
+
+.add{display:grid;gap:10px;margin:0 0 14px}
+textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;resize:vertical;line-height:1.55}
+textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--ink) 40%,transparent)}
+.hint{margin:0;color:var(--soft);font-size:14.5px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 16px;border-radius:999px;
+ border:1px solid var(--line);background:#fff;font-size:15px;font-weight:600;white-space:nowrap;transition:background .2s,border-color .2s}
+.btn:hover{border-color:var(--gold)}
+.btn.primary{background:var(--fill);border-color:var(--fill);color:var(--on-fill)}
+.btn.small{min-height:34px;padding:5px 12px;font-size:14px}
+.btn.quiet{background:none;border-color:transparent;color:var(--soft)}
+.btn.danger{color:#9b2c2c}
+.btn svg{width:16px;height:16px;flex:none}
+.status{min-height:1.4em;margin:6px 0 0;color:var(--gold);font-size:14.5px}
+
+.tools{display:flex;gap:8px;align-items:center;margin:4px 0 10px;flex-wrap:wrap}
+.search{flex:1 1 180px;min-width:0;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:#fff}
+
+/* One guest per row: name, what they have posted, and their link. */
+.guests{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.guest{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:start;padding:14px 2px;border-bottom:1px solid var(--line)}
+.guest .chips,.guest .do{grid-column:1/-1}
+.guest .side{display:flex;align-items:center;gap:4px}
+/* Opened / not opened, at the row's right: green and red (the team, 3 Nov). */
+.chip.opened{background:#e8f4ec;border-color:#2f855a66;color:#22663f}
+.chip.unopened{background:#fbeceb;border-color:#c0392b55;color:#a12f24}
+.guest .x{width:32px;height:32px;border-radius:999px;border:1px solid transparent;background:none;color:var(--soft);font-size:20px;line-height:1;display:grid;place-items:center}
+.guest .x:hover{border-color:var(--line);color:#9b2c2c}
+.guest .x[data-sure="1"]{width:auto;padding:0 12px;font-size:13.5px;font-weight:600;color:#9b2c2c;border-color:#9b2c2c55}
+.guest .who{min-width:0}
+.guest .name{display:block;font-size:18px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.guest .name:lang(km){font-size:16.5px;font-weight:600}
+.guest .alt{display:block;font-size:13.5px;color:var(--soft)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font:600 12.5px/1.6 var(--serif);
+ border:1px solid var(--line);color:color-mix(in srgb,var(--ink) 45%,transparent)}
+.chip.on{background:color-mix(in srgb,var(--gold) 16%,#fff);border-color:color-mix(in srgb,var(--gold) 60%,transparent);color:var(--ink)}
+.chip svg{width:12px;height:12px}
+.chip.yes{background:color-mix(in srgb,var(--gold) 16%,#fff);border-color:color-mix(in srgb,var(--gold) 60%,transparent);color:var(--ink)}
+.chip.no{background:color-mix(in srgb,var(--ink) 7%,#fff);border-color:color-mix(in srgb,var(--ink) 28%,transparent);color:var(--ink)}
+.guest .do{display:flex;gap:6px;flex-wrap:wrap}
+.empty{margin:14px 0 4px;text-align:center;color:var(--soft);font-style:italic}
+
+/* The message sent with each link. */
+details.wording summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
+details.wording summary::-webkit-details-marker{display:none}
+details.wording summary::after{content:'';width:9px;height:9px;border-right:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);transform:rotate(45deg);transition:transform .25s;flex:none;margin-right:4px}
+details.wording[open] summary::after{transform:rotate(225deg)}
+details.wording .body{margin-top:14px;display:grid;gap:8px}
+.picture{margin:8px 0 0;display:grid;gap:6px}
+.picture img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block;-webkit-touch-callout:default}
+.label{font:600 11px/1.4 var(--serif);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-top:6px}
+textarea:lang(km){line-height:1.8}
+code{font-size:13.5px;background:var(--wash);padding:1px 5px;border-radius:4px}
+
+/* The wall: every post, newest first. */
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.post{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.post img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--wash)}
+.post .txt{padding:10px 12px 4px;flex:1;overflow-wrap:anywhere;font-size:16px}
+.post .meta{padding:0 12px 10px;font-size:13px;color:var(--soft)}
+.post .meta b{color:var(--ink);font-weight:600}
+.post .btn{margin:0 10px 10px;align-self:flex-start}
+/* A guest's RSVP sits beside their name, their note (if any) beneath it. */
+.guest .line{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap}
+.guest .note{display:block;margin-top:3px;font-size:14.5px;font-style:italic;color:var(--soft);overflow-wrap:anywhere}
+.guest .note:lang(km){font-style:normal}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header class="top">
+ <img class="crest" alt="" hidden>
+ <p class="eyebrow">Guest manager</p>
+ <h1 id="couple">For the couple</h1>
+ <p class="date" id="date"></p>
+</header>
+<main>
+ <section class="stats" aria-label="At a glance">
+  <div class="stat"><b id="n-guests">0</b><span>Guests</span></div>
+  <div class="stat"><b id="n-wishes">0</b><span>Wishes</span></div>
+  <div class="stat"><b id="n-photos">0</b><span>Photos</span></div>
+  <div class="stat" hidden><b id="n-replies">0</b><span>Replies</span></div>
+  <div class="stat" hidden><b id="n-coming">0</b><span>Coming</span></div>
+ </section>
+
+ <section class="card" aria-labelledby="guests-title">
+  <h2 id="guests-title">Guest list</h2>
+  <p class="sub">Paste your guests' names, one per line, in either list and in any language. Each guest gets their own link; the list only chooses the message sent with it: English or Khmer.</p>
+  <div class="tabs" role="tablist" aria-label="Guest lists">
+   <button class="tab" role="tab" id="tab-en" aria-controls="panel" aria-selected="true" data-lang="en">English message <small id="c-en">0</small></button>
+   <button class="tab" role="tab" id="tab-km" aria-controls="panel" aria-selected="false" data-lang="km">Khmer message <small id="c-km">0</small></button>
+  </div>
+  <div id="panel" role="tabpanel" aria-labelledby="tab-en">
+   <form class="add" id="add">
+    <label for="paste" class="visually-hidden" id="paste-label">Guest names, one per line</label>
+    <textarea id="paste" rows="4"></textarea>
+    <p class="hint" id="hint"></p>
+    <div class="actions"><button class="btn primary" type="submit">Add to the list</button></div>
+    <p class="status" id="add-status" role="status"></p>
+   </form>
+   <div class="tools">
+    <label for="search" class="visually-hidden">Find a guest</label>
+    <input class="search" id="search" type="search" placeholder="Find a guest">
+    <button class="btn small" type="button" id="copy-all">Copy all links</button>
+   </div>
+   <ul class="guests" id="list"></ul>
+   <p class="empty" id="list-empty" hidden></p>
+  </div>
+ </section>
+
+ <section class="card" id="replies-card" aria-labelledby="replies-title" hidden>
+  <h2 id="replies-title">Other replies</h2>
+  <p class="sub">RSVP replies that cannot sit beside a name on your list: sent from the invitation's general link, or from a link whose name is no longer on the list. Replies from your guests' own links show in their rows above.</p>
+  <ul class="guests" id="replies"></ul>
+  <p class="status" id="replies-status" role="status"></p>
+ </section>
+
+ <section class="card">
+  <details class="wording">
+   <summary><span><h2>Invitation message</h2><span class="sub" style="display:block;margin:4px 0 0">The words sent with each link — English guests get the English, Khmer guests the Khmer.</span></span></summary>
+   <div class="body">
+    <p class="hint"><code>{name}</code> and <code>{link}</code> are filled in for each guest. Changes are saved as you type, on any phone.</p>
+    <label class="label" for="msg-en">English message</label>
+    <textarea id="msg-en" rows="10" lang="en"></textarea>
+    <label class="label" for="msg-km">Khmer message · <span lang="km">សារជាភាសាខ្មែរ</span></label>
+    <textarea id="msg-km" rows="10" lang="km"></textarea>
+    <figure class="picture" id="picture" hidden><img id="picture-img" alt="The invitation picture" width="1200" height="630">
+     <figcaption class="hint"><b>Share</b> sends this picture with the message. Where you copy the message instead, send the picture too: some apps, Messenger among them, show no picture for the link. Press and hold it to save or copy it.</figcaption></figure>
+    <div class="actions"><button class="btn small quiet" type="button" id="reset-message">Reset both to the original wording</button></div>
+    <p class="status" id="wording-status" role="status"></p>
+   </div>
+  </details>
+ </section>
+
+ <section class="card" aria-labelledby="wall-title">
+  <div class="row-head"><div><h2 id="wall-title">Guest wall</h2><p class="sub">Everything guests have posted. Remove anything you would rather not show.</p></div>
+   <button class="btn small" type="button" id="refresh">Refresh</button></div>
+  <p class="status" id="status" role="status"></p>
+  <div class="posts" id="posts"></div>
+ </section>
+</main>
+<script type="module" src="manage.js"></script></body></html>

@@ -1,0 +1,16 @@
+# The invitation is the static site in site/; the guest wall is one function.
+[build]
+  publish = "site"
+  command = ""
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# A personal link is the invitation's address and the guest's name — /Sambath —
+# so any one-word address that is not a real file opens the invitation. Real
+# files and pages (/manage/, /photobooth/, pictures) are served first, as ever.
+[[redirects]]
+  from = "/:guest"
+  to = "/index.html"
+  status = 200
