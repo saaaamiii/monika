@@ -6776,7 +6776,6 @@ html:has(.e-stage.e-book),body.guest:has(.e-stage.e-book){background:#f0d9d3!imp
    date as its date (13px, 600), the invite line, place and hall as its request and place (10.5px
    capitals). --u is one pixel of the 858px sheet, so it keeps
    the artwork's scale on every phone. No filter: the cover turns. ── */
-@font-face{font-family:BookCaps;src:url('/fonts/cinzel.ttf') format('truetype');font-weight:400 900;font-display:swap}
 @font-face{font-family:BookSerif;src:url('/fonts/cormorant-garamond.ttf') format('truetype');font-weight:300 700;font-display:swap}
 .e-maroon-botanical.e-navy-baroque.e-nv-reel.e-book .e-gate .nb-cover.an-cv .an-card.is-first.is-en.is-en{--u:calc(100cqw / 858);aspect-ratio:575/1070!important;background-image:url('/assets/an-cvm-words-en.webp')!important}
 .e-maroon-botanical.e-navy-baroque.e-nv-reel.e-book .e-gate .nb-cover.an-cv .an-card.is-first.is-en.is-en>:is(.an-en-kicker,.an-en-names,.an-first-invite,.an-en-when,.an-en-venue,.an-en-hall){position:absolute!important;left:0!important;right:0!important;width:auto!important;height:auto!important;
@@ -6896,9 +6895,12 @@ html:has(.e-stage.e-book),body.guest:has(.e-stage.e-book){background:#f0d9d3!imp
    the screen. Desktops keep the 3D turn. ── */
 @keyframes an-turn-flat{
  0%{transform:none;animation-timing-function:cubic-bezier(.5,0,.75,.6)}
- 40%{transform:scaleX(.62) scaleY(1.035) skewY(-2.5deg);animation-timing-function:cubic-bezier(.45,.2,.7,.75)}
- 72%{transform:scaleX(.002) scaleY(1.07) skewY(-5deg);animation-timing-function:cubic-bezier(.25,.4,.5,1)}
- 100%{transform:scaleX(-.4) scaleY(1.04) skewY(-3deg)}}
+ 40%{transform:scaleX(.62);animation-timing-function:cubic-bezier(.45,.2,.7,.75)}
+ 72%{transform:scaleX(.002);animation-timing-function:cubic-bezier(.25,.4,.5,1)}
+ 100%{transform:scaleX(-.4)}}
+/* (9 Dec, "the hinge is kinda weirdly opening": the scaleY and skewY that stood in for perspective
+   sheared the cover into a parallelogram and stretched its spine; a page turns on a hinge that
+   holds still, so it is scaleX alone.) */
 @supports (-webkit-touch-callout:none){
  .e-continuous.e-maroon-botanical.e-navy-baroque.e-book .e-gate{perspective:none!important}
  .e-book.is-opening .e-gate .an-cv{animation-name:an-turn-flat!important}
@@ -6921,7 +6923,7 @@ html:has(.e-stage.e-book),body.guest:has(.e-stage.e-book){background:#f0d9d3!imp
    at once, as before. ── */
 .e-book .e-gate>.an-leaf,.e-book .e-gate>.an-cast{display:none}
 .e-book.is-opening .e-gate>.an-leaf{display:block;position:absolute;top:1.1%;bottom:1.1%;left:0;right:1.4%;transform-origin:0 50%;will-change:transform;pointer-events:none;
- background:linear-gradient(90deg,#dfe3d9 0,#edf0e8 9%,#f1f3ec 55%,#e8ebe2 100%);box-shadow:inset -1px 0 0 #d6d2c4,inset 0 1px 0 #fbfcf8,inset 0 -1px 0 #dcdccf;
+ background:linear-gradient(90deg,#e6d6c2 0,#f3e9dc 9%,#f7f0e5 55%,#ecdfcd 100%);box-shadow:inset -1px 0 0 #d9c4a8,inset 0 1px 0 #fdf9f2,inset 0 -1px 0 #e0cdb4;   /* ivory, as the cover's own page block (9 Dec: sage showed as "green edges") */
  animation:an-leaf 2.5s .07s linear both}
 .e-book.is-opening .e-gate>.an-leaf.is-2{top:2%;bottom:2%;right:2.6%;animation-duration:2.44s;animation-delay:.15s}
 .e-book.is-opening .e-gate>.an-leaf::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0000 0,#5a2e2400 45%,#5a2e2438 100%);opacity:0;animation:an-shade 2.5s .07s linear both}
@@ -6931,7 +6933,7 @@ html:has(.e-stage.e-book),body.guest:has(.e-stage.e-book){background:#f0d9d3!imp
  background:linear-gradient(90deg,#4a241c3d 0,#4a241c1f 9%,#4a241c08 26%,#4a241c00 46%);animation:an-cast 2.6s linear both}
 @keyframes an-cast{0%{transform:translateX(100.0%);opacity:0}8%{transform:translateX(100.0%);opacity:0.55}16%{transform:translateX(99.8%);opacity:0.85}24%{transform:translateX(98.7%);opacity:1}32%{transform:translateX(95.7%);opacity:1}40%{transform:translateX(88.9%);opacity:1}46%{transform:translateX(79.9%);opacity:1}52%{transform:translateX(66.9%);opacity:1}58%{transform:translateX(49.6%);opacity:1}64%{transform:translateX(28.9%);opacity:0.8}68%{transform:translateX(14.4%);opacity:0.8}72%{transform:translateX(0.0%);opacity:0.5}80%,100%{transform:translateX(0);opacity:0}}
 @keyframes an-cast-flat{0%{transform:translateX(100.0%);opacity:0}8%{transform:translateX(98.7%);opacity:0.55}16%{transform:translateX(94.3%);opacity:0.85}24%{transform:translateX(86.4%);opacity:1}32%{transform:translateX(74.9%);opacity:1}40%{transform:translateX(62.0%);opacity:1}46%{transform:translateX(55.2%);opacity:1}52%{transform:translateX(45.0%);opacity:1}58%{transform:translateX(31.8%);opacity:1}64%{transform:translateX(17.0%);opacity:0.8}68%{transform:translateX(7.8%);opacity:0.8}72%{transform:translateX(0.2%);opacity:0.5}80%,100%{transform:translateX(0);opacity:0}}
-@keyframes an-leaf-flat{0%{transform:none;animation-timing-function:cubic-bezier(.5,0,.75,.6)}40%{transform:scaleX(.6) scaleY(1.03) skewY(-2deg);animation-timing-function:cubic-bezier(.45,.2,.7,.75)}74%{transform:scaleX(.002) scaleY(1.06) skewY(-4deg);animation-timing-function:cubic-bezier(.25,.4,.5,1)}100%{transform:scaleX(-.4) scaleY(1.035) skewY(-2.5deg)}}
+@keyframes an-leaf-flat{0%{transform:none;animation-timing-function:cubic-bezier(.5,0,.75,.6)}40%{transform:scaleX(.6);animation-timing-function:cubic-bezier(.45,.2,.7,.75)}74%{transform:scaleX(.002);animation-timing-function:cubic-bezier(.25,.4,.5,1)}100%{transform:scaleX(-.4)}}
 @supports (-webkit-touch-callout:none){
  .e-book.is-opening .e-gate>.an-leaf{animation-name:an-leaf-flat!important}
  .e-book.is-opening .e-gate>.an-cast{animation-name:an-cast-flat!important}
@@ -6978,19 +6980,46 @@ html:has(.e-stage.e-book),body.guest:has(.e-stage.e-book){background:#f0d9d3!imp
 .e-book.an-lit.is-opening #invitation .e-km-couple .e-crest-art{animation-delay:2.95s}
 /* One camera (3 Dec): from the tap it moves in on the book. The page beneath starts deeper (.9)
    and comes up to its place over the whole opening; the cover and its leaves, nearer the camera,
-   grow faster as they lift towards it (1 → 1.1), so the layers part in depth. `scale`, apart from
-   the turn's own transform. */
+   grew 1 → 1.1 as they lifted (an-cam) — taken off them on 9 Dec ("the hinge is kinda weirdly
+   opening"): scaled about the spine, it stretched the hinge and slid it off the screen while the
+   page stayed, so the book came apart at the spine. The push stays on the page beneath. */
 @keyframes an-push-lit{from{scale:.9}to{scale:1}}
 @keyframes an-cam{from{scale:1}to{scale:1.1}}
-.e-book.an-lit.is-opening .e-gate .an-cv{animation:an-turn 2.6s linear forwards,an-cam 2.6s cubic-bezier(.4,0,.8,.6) forwards}
-.e-book.an-lit.is-opening .e-gate>.an-leaf{animation:an-leaf 2.5s .07s linear both,an-cam 2.6s cubic-bezier(.4,0,.8,.6) both}
-.e-book.an-lit.is-opening .e-gate>.an-leaf.is-2{animation-duration:2.44s,2.6s;animation-delay:.15s,0s}
+.e-book.an-lit.is-opening .e-gate .an-cv{animation:an-turn 2.6s linear forwards}
+.e-book.an-lit.is-opening .e-gate>.an-leaf{animation:an-leaf 2.5s .07s linear both}
+.e-book.an-lit.is-opening .e-gate>.an-leaf.is-2{animation-duration:2.44s;animation-delay:.15s}
 @supports (-webkit-touch-callout:none){
- .e-book.an-lit.is-opening .e-gate .an-cv{animation-name:an-turn-flat,an-cam!important}
- .e-book.an-lit.is-opening .e-gate>.an-leaf{animation-name:an-leaf-flat,an-cam!important}
+ .e-book.an-lit.is-opening .e-gate .an-cv{animation-name:an-turn-flat!important}
+ .e-book.an-lit.is-opening .e-gate>.an-leaf{animation-name:an-leaf-flat!important}
 }
+/* ── The book has one shape (9 Dec, for the opening film): the cover, its leaves and its shadow
+   are laid out at 390 × 844 and scaled whole (`scale`, about the spine; `translate` centres it), set
+   by invitation.js as --bk-s / --bk-x. On a 390 × 844 iPhone nothing changes; a shorter screen shows
+   the whole book with the blush beside it. `scale`/`translate` sit apart from the turn's transform,
+   which still runs in the book's own 390 × 844 box. ── */
+.e-maroon-botanical.e-navy-baroque.e-nv-reel.e-book .e-gate .nb-cover.an-cv{inset:auto!important;left:0!important;top:50%!important;width:390px!important;height:844px!important;min-height:0!important;margin:-422px 0 0!important;scale:var(--bk-s,1);translate:var(--bk-x,0px) 0}
+.e-book.is-opening .e-gate>.an-leaf{inset:auto;left:0;top:50%;width:384.5px;height:825.4px;margin-top:-412.7px;scale:var(--bk-s,1);translate:var(--bk-x,0px) 0}
+.e-book.is-opening .e-gate>.an-leaf.is-2{inset:auto;left:0;top:50%;width:379.9px;height:810.2px;margin-top:-405.1px}
+.e-book.is-opening .e-gate>.an-cast{inset:auto;left:0;top:50%;width:390px;height:844px;margin-top:-422px;transform-origin:0 50%;scale:var(--bk-s,1);translate:var(--bk-x,0px) 0}
+/* ── The opening film (the user, 9 Dec: "use runway to improve the book opening animation"). A
+   Runway keyframe film (an-open-km.mp4 / an-open-en.mp4, 9:16) from this cover to the opening's
+   own white light. Its frame is the book's 390 × 844 box with 42.375px of blush either side, laid
+   over the book exactly (same --bk-s / --bk-x). Under the cover until 0.4s, while the guest's name
+   fades; then the cover hides and the film plays (from 0.3s, invitation.js), fading into the wash
+   at 2.6–2.95s. The leaves, the shadow and the drawn light stay out of it. ── */
+.e-book .e-gate>.an-film{position:absolute;left:0;top:50%;width:474.75px;height:844px;margin-top:-422px;transform-origin:0 50%;scale:var(--bk-s,1);translate:calc(var(--bk-x,0px) - 42.375px * var(--bk-s,1)) 0;z-index:1;opacity:0;pointer-events:none;overflow:hidden}
+.e-book .e-gate>.an-film video{display:block;width:100%;height:100%;object-fit:fill}
+.e-book.an-filmed.is-opening .e-gate>.an-film{animation:an-film-show 2.95s linear forwards}
+@keyframes an-film-show{0%,88%{opacity:1}100%{opacity:0}}
+.e-book.an-filmed.is-opening .e-gate .an-namebox strong{animation:an-film-name .3s ease forwards}
+@keyframes an-film-name{to{opacity:0}}
+.e-book.an-filmed.is-opening .e-gate>:is(.an-leaf,.an-cast),.e-book.an-filmed .an-rim{display:none!important}
+.e-book.an-filmed.is-opening .an-light{animation:an-film-late 2.95s linear both}
+@keyframes an-film-late{0%,88%{opacity:0}100%{opacity:1}}
 @keyframes an-late-lit{0%,80%{opacity:0}100%{opacity:1}}
 .e-book.an-lit.is-opening :is(.e-top-controls,.e-dock){animation:an-late-lit 5s linear both}
+.e-book.an-filmed.is-opening .e-gate .an-cv{animation:an-film-cover .46s linear forwards!important}
+@keyframes an-film-cover{0%,65%{opacity:1}99%{opacity:0;visibility:visible}100%{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){
  .e-book.is-opening .e-gate>:is(.an-leaf,.an-cast){display:none!important}
  .e-book.is-opening #invitation :is(.nv-kmcard,.nv-en),.e-book.is-opening #invitation :is(.e-km-letter,.nv-en)>*,.e-book.is-opening #invitation .e-crest-art,.e-book.is-opening :is(.e-top-controls,.e-dock){animation:none!important}

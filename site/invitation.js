@@ -476,8 +476,8 @@ export function renderInvitation(root,data,options={}){
   // An English link opens on an English cover (the user, 8 Dec: "design an english cover", then
   // "maybe add calligraphy or a play of formatting and fonts"): the same book and page, their
   // crest small at its head, THE WEDDING OF over their names in the team's calligraphy, the
-  // name box, the date as a block (weekday | day | month, the year beneath), the hour in words,
-  // the place, the button. Artwork by scripts/book_cover_en.py; the rest is live text.
+  // name box, the date as their card prints it (one line), the place, the button, set in the
+  // inside letter's face and sizes. Artwork by scripts/book_cover_en.py; the rest is live text.
   const E=sourceData.letter?.english;
   if(lang==='english'&&!bilingual&&E){
    const place=String(E.place?.[0]||'').replace(/^At\s+/i,''),hall=String(E.place?.[1]||'').replace(/^\(\s*|\s*\)$/g,'');
@@ -624,7 +624,7 @@ export function renderInvitation(root,data,options={}){
    };}
  }
 
- let observer,timer,music=null,openingTimer,key3d=null,journey=null,disposed=false,bookLight=null;
+ let observer,timer,music=null,openingTimer,key3d=null,journey=null,disposed=false,bookLight=null,bookFilm=null;
  // The book: light pours out as the cover turns, floods the screen and fades
  // onto the letter (book-light.js). Loaded with the cover, so it is ready at the tap.
  // Off 29 Nov ("remove the effect for now"); back on 2 Dec, white ("like white blur effect like
@@ -702,6 +702,21 @@ export function renderInvitation(root,data,options={}){
      :`${crest(data)}<div class="nb-cover-words"><p class="e-khmer" lang="km">${drape?`<img class="dr-lettering" src="/assets/dr-cover-title.png" alt="${e(K?.title||'សិរីមង្គលអាពាហ៍ពិពាហ៍')}" width="1169" height="202">`:e(K?.title||'សិរីមង្គលអាពាហ៍ពិពាហ៍')}</p>${kbach?'<p class="kb-cover-en" lang="en">The Wedding of</p>':''}<p class="nb-invite" lang="km">${drape?'<img class="dr-lettering" src="/assets/dr-cover-invite.png" alt="សូមគោរពអញ្ជើញ" width="745" height="156">':kbach?'សូមគោរពអញ្ជើញ':'សូមយាង និងគោរពអញ្ជើញ'}</p><div class="nb-name-box">${who?`<strong lang="${kh?'km':'en'}">${e(who)}</strong>`:''}</div>${lines.map((l,i)=>`<p class="nb-cover-line${i===0?' is-date':''}" lang="km">${kWords(l)}</p>`).join('')}</div>`;
     // The book's opening (2 Dec): the cover's shadow on the page and two leaves that lift behind it.
     if(book&&!gate.querySelector('.an-leaf'))content.insertAdjacentHTML('beforebegin','<i class="an-cast" aria-hidden="true"></i><i class="an-leaf is-2" aria-hidden="true"></i><i class="an-leaf" aria-hidden="true"></i>');
+    // The book has one shape (9 Dec): laid out at 390 × 844 and scaled whole to fit the screen
+    // (--bk-s, centred by --bk-x), so its band never re-proportions and the opening film's first
+    // frame lies exactly on it on any phone. A shorter screen shows the book whole, blush beside it.
+    if(book&&typeof ResizeObserver!=='undefined'){const fit=()=>{const w=gate.clientWidth,h=gate.clientHeight;if(!w||!h)return;const s=Math.min(w/390,h/844);gate.style.setProperty('--bk-s',s.toFixed(5));gate.style.setProperty('--bk-x',((w-390*s)/2).toFixed(2)+'px');};new ResizeObserver(fit).observe(gate);fit();}
+    // The opening film (the user, 9 Dec: "use runway to improve the book opening animation"): a
+    // Runway keyframe film from this cover (its name box empty) to the opening's own white light,
+    // one per cover language. Fetched whole behind the cover, never holding the loading screen; at
+    // the tap it plays exactly over the book (same box, --bk-s/--bk-x) and fades into the page's
+    // white bloom. Not loaded under reduced motion; not ready at the tap, the CSS turn plays.
+    if(book&&!gate.querySelector('.an-film')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+     gate.insertAdjacentHTML('beforeend','<div class="an-film" aria-hidden="true"><video muted playsinline webkit-playsinline disablepictureinpicture tabindex="-1" preload="auto"></video></div>');
+     const v=gate.querySelector('.an-film video');v.muted=true;bookFilm=v;
+     const src=lang==='english'&&!bilingual&&sourceData.letter?.english?'/assets/an-open-en.mp4':'/assets/an-open-km.mp4';
+     fetch(src).then(r=>r.ok?r.blob():Promise.reject(new Error('film'))).then(b=>{if(disposed||bookFilm!==v)return;v.src=URL.createObjectURL(b);v.load();}).catch(()=>{});
+    }
     button.innerHTML=book?'<span lang="en">Open the invitation</span>':straight||garden?'<span lang="en">Tap to open</span>':languageSwitch?'<span lang="en">Open the invitation</span>':`<span lang="km">សូមចូលទស្សនា</span>`;
     content.append(button);
     // (The book's open button closes its card, under the date and place.)
@@ -960,11 +975,21 @@ export function renderInvitation(root,data,options={}){
    requestAnimationFrame(tick);
    return true;
  }
- function open(){if(stage.classList.contains('is-opening'))return;startMusic();scroller.hidden=false;top.hidden=false;dock.hidden=false;stage.classList.add('is-open','is-opening');gate.inert=true;if(!reduced)key3d?.play();if(!reduced)bookLight?.play();const lit=garden&&!reduced&&gardenOpen();scroller.scrollTop=0;observe();refreshFades();queueDepth();
+ // The book's film: from 0.3s (the guest's name fades first) to the light at 2.6s, its own speed
+ // fitted to that; the cover hides at 0.4s, the film fades into the page's wash from 2.6s (CSS).
+ function bookFilmPlay(){
+  const v=bookFilm;if(!v?.src||v.readyState<3||!isFinite(v.duration))return false;
+  stage.classList.add('an-filmed');
+  try{v.pause();v.currentTime=0;}catch{}
+  v.defaultPlaybackRate=v.playbackRate=Math.min(3,Math.max(.5,v.duration/2.3));
+  setTimeout(()=>{if(!stage.classList.contains('an-filmed'))return;const p=v.play();if(p)p.catch(()=>stage.classList.remove('an-filmed'));},300);
+  return true;
+ }
+ function open(){if(stage.classList.contains('is-opening'))return;startMusic();scroller.hidden=false;top.hidden=false;dock.hidden=false;stage.classList.add('is-open','is-opening');gate.inert=true;if(!reduced)key3d?.play();if(!reduced)bookLight?.play();if(book&&!reduced)bookFilmPlay();const lit=garden&&!reduced&&gardenOpen();scroller.scrollTop=0;observe();refreshFades();queueDepth();
   if(journey&&!reduced){scroller.inert=true;dock.inert=true;top.inert=true;journey.play();openingTimer=setTimeout(finishOpening,(journey.duration||1700)+400);}
   else openingTimer=setTimeout(finishOpening,reduced?0:kbach?1050:book?(bookLight?5000:3800):garden?(lit?9000:5000):drape?2300:straight?5400:forestOpening?7400:design?.variant==='olive-damask'?3600:1000);
  }
- function close(){stage.querySelectorAll('.np-straight-crest').forEach(k=>k.remove());root.querySelectorAll('.e-gate .e-crest-art img').forEach(c=>c.style.visibility='');stage.classList.remove('dr-reveal');journey?.stop();scroller.inert=false;dock.inert=false;top.inert=false;key3d?.stop();bookLight?.stop();stage.querySelector('.pm-light video')?.pause();stage.classList.remove('pm-lit');clearTimeout(openingTimer);gate.hidden=false;gate.inert=false;stage.classList.remove('is-open','is-opening');scroller.hidden=true;top.hidden=true;dock.hidden=true;stopMusic();journey?.reset?.();root.querySelector('.e-open').focus({preventScroll:true});}
+ function close(){stage.classList.remove('an-filmed');try{bookFilm?.pause();}catch{}stage.querySelectorAll('.np-straight-crest').forEach(k=>k.remove());root.querySelectorAll('.e-gate .e-crest-art img').forEach(c=>c.style.visibility='');stage.classList.remove('dr-reveal');journey?.stop();scroller.inert=false;dock.inert=false;top.inert=false;key3d?.stop();bookLight?.stop();stage.querySelector('.pm-light video')?.pause();stage.classList.remove('pm-lit');clearTimeout(openingTimer);gate.hidden=false;gate.inert=false;stage.classList.remove('is-open','is-opening');scroller.hidden=true;top.hidden=true;dock.hidden=true;stopMusic();journey?.reset?.();root.querySelector('.e-open').focus({preventScroll:true});}
  // The couple's own music, where they have it: it starts with the opening
  // (with the page itself where it is always on — see below)
  // (opening the invitation is the touch a phone needs before it plays sound)
