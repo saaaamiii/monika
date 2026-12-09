@@ -6762,7 +6762,44 @@ html:has(.e-stage.e-book),body.guest:has(.e-stage.e-book){background:#f0d9d3!imp
 .e-maroon-botanical.e-navy-baroque.e-nv-reel.e-book .e-gate .nb-cover.an-cv .an-card.is-first .an-namebox{position:absolute;left:calc(100% * 44 / 575);top:calc(100% * 538 / 945);width:calc(100% * 488 / 575);height:calc(100% * 56 / 945);
  margin:0;padding:0 3%;aspect-ratio:auto;background:none;display:grid;place-items:center}
 .e-maroon-botanical.e-navy-baroque.e-nv-reel.e-book .e-gate .nb-cover.an-cv .an-card.is-first .an-namebox strong{color:#9a6b22;font-size:min(15px,4cqw)}
+/* ── The English cover (the user, 8 Dec: "design an english cover … when we send the english
+   message the english version will show up", then "redesign it again, maybe add calligraphy or
+   a play of formatting and fonts"). An English link gets the same book and page with its own
+   lettering: their crest at the head (larger, and the names smaller, the user 8 Dec: "make the emblem bigger and the calligraphy a bit smaller") (an-cvm-words-en.webp, with the name box and the
+   button, scripts/book_cover_en.py, on a taller 575 x 1070 sheet), THE WEDDING OF in spaced
+   Cinzel between hairlines, their names in the team's calligraphy embossed like the crest
+   (an-names-cover.webp), "You are cordially invited" in Cormorant over the name box, the date
+   as their card words it in bold Cinzel ("change date design to like before"), the
+   place in Cormorant and the hall in Cinzel. The reading lines take the inside English letter's own face and sizes (its stack, 'Cinzel',WeddingSerif — no
+   Cinzel is declared for the letter, so it shows WeddingSerif, with its old-style figures) (the user, 8 Dec: "make
+   the letter same font size as the inside letter"): THE WEDDING OF as its title (21px), the
+   date as its date (13px, 600), the invite line, place and hall as its request and place (10.5px
+   capitals). --u is one pixel of the 858px sheet, so it keeps
+   the artwork's scale on every phone. No filter: the cover turns. ── */
+@font-face{font-family:BookCaps;src:url('/fonts/cinzel.ttf') format('truetype');font-weight:400 900;font-display:swap}
+@font-face{font-family:BookSerif;src:url('/fonts/cormorant-garamond.ttf') format('truetype');font-weight:300 700;font-display:swap}
+.e-maroon-botanical.e-navy-baroque.e-nv-reel.e-book .e-gate .nb-cover.an-cv .an-card.is-first.is-en.is-en{--u:calc(100cqw / 858);aspect-ratio:575/1070!important;background-image:url('/assets/an-cvm-words-en.webp')!important}
+.e-maroon-botanical.e-navy-baroque.e-nv-reel.e-book .e-gate .nb-cover.an-cv .an-card.is-first.is-en.is-en>:is(.an-en-kicker,.an-en-names,.an-first-invite,.an-en-when,.an-en-venue,.an-en-hall){position:absolute!important;left:0!important;right:0!important;width:auto!important;height:auto!important;
+ margin:0!important;padding:0!important;overflow:visible!important;clip-path:none!important;white-space:normal!important;opacity:1!important;text-align:center;text-wrap:balance;
+ letter-spacing:0;font-feature-settings:'lnum' 1;-webkit-text-fill-color:currentColor;transform:translateY(-50%)}
+.e-maroon-botanical.e-navy-baroque.e-nv-reel.e-book .e-gate .nb-cover.an-cv .an-card.is-first.is-en.is-en>.an-en-kicker{top:calc(100% * 268 / 1070);display:flex!important;align-items:center;justify-content:center;font:500 21px/1.2 'Cinzel',WeddingSerif,Georgia,serif;color:#a8732a;text-transform:uppercase;font-feature-settings:'lnum' 1}
+.e-maroon-botanical.e-navy-baroque.e-nv-reel.e-book .e-gate .nb-cover.an-cv .an-card.is-first.is-en.is-en>.an-en-kicker span{letter-spacing:.06em;margin-right:-.06em;white-space:nowrap}
+.e-maroon-botanical.e-navy-baroque.e-nv-reel.e-book .e-gate .nb-cover.an-cv .an-card.is-first.is-en.is-en>.an-en-names{top:calc(100% * 296 / 1070);left:calc(100% * 67.5 / 575)!important;right:calc(100% * 67.5 / 575)!important;height:calc(100% * 235 / 1070)!important;transform:none;font-size:0;
+ background:url('/assets/an-names-cover.webp') center/contain no-repeat}
+.e-maroon-botanical.e-navy-baroque.e-nv-reel.e-book .e-gate .nb-cover.an-cv .an-card.is-first.is-en.is-en>.an-first-invite{top:calc(100% * 572 / 1070);left:-4%!important;right:-4%!important;font:400 10.5px/1.6 'Cinzel',WeddingSerif,Georgia,serif;letter-spacing:.12em;text-transform:uppercase;color:#86624e;font-feature-settings:'lnum' 1}
+.e-maroon-botanical.e-navy-baroque.e-nv-reel.e-book .e-gate .nb-cover.an-cv .an-card.is-first.is-en.is-en .an-namebox{top:calc(100% * 625 / 1070)!important;height:calc(100% * 56 / 1070)!important}
+.e-maroon-botanical.e-navy-baroque.e-nv-reel.e-book .e-gate .nb-cover.an-cv .an-card.is-first.is-en.is-en .an-namebox strong{font-family:BookSerif,Georgia,serif;font-weight:600;font-size:min(18px,4.7cqw)}
+.e-maroon-botanical.e-navy-baroque.e-nv-reel.e-book .e-gate .nb-cover.an-cv .an-card.is-first.is-en.is-en>.an-en-when{top:calc(100% * 752 / 1070);left:2%!important;right:2%!important;font:600 13px/1.5 'Cinzel',WeddingSerif,Georgia,serif;letter-spacing:.06em;text-transform:uppercase;color:#a8732a;text-shadow:0 1px 0 #fffaf0b3;font-feature-settings:'lnum' 1}
+.e-maroon-botanical.e-navy-baroque.e-nv-reel.e-book .e-gate .nb-cover.an-cv .an-card.is-first.is-en.is-en>.an-en-venue{top:calc(100% * 842 / 1070);left:-6%!important;right:-6%!important;font:400 10.5px/1.6 'Cinzel',WeddingSerif,Georgia,serif;letter-spacing:.1em;text-transform:uppercase;color:#86624e;font-feature-settings:'lnum' 1}
+.e-maroon-botanical.e-navy-baroque.e-nv-reel.e-book .e-gate .nb-cover.an-cv .an-card.is-first.is-en.is-en>.an-en-hall{top:calc(100% * 902 / 1070);font:400 10.5px/1.6 'Cinzel',WeddingSerif,Georgia,serif;letter-spacing:.1em;text-transform:uppercase;color:#86624e;font-feature-settings:'lnum' 1}
+/* in the controls layer, where the cover button's own rule lives (its !important wins over unlayered ones) */
+@layer invitation-controls{.e-maroon-botanical.e-navy-baroque.e-nv-reel.e-book .e-gate .nb-cover.an-cv .an-card.is-first.is-en.is-en .e-open{top:calc(100% * 958 / 1070)!important;height:calc(100% * 86 / 1070)!important}}
 
+/* ── Lining figures throughout the book (the user, 9 Dec: "change the font for all the numbers, i don't
+   like it when it's going up and down"). Cormorant's old-style figures rise and drop; its lining ones
+   stand level. In a layer: a layered !important outranks every unlayered one, whatever its
+   specificity, so no font:…!important shorthand elsewhere (which resets the figures) can undo it. */
+@layer book-figures{.e-book,.e-book *{font-feature-settings:'lnum' 1!important;font-variant-numeric:lining-nums!important}}
 /* ── The signature is their names block whole (an-names-en.png, cut together
    from their English card), not three pieces stacked: their proportions and
    their room round "AND", clear of the pocket above and the button below. ── */
@@ -7436,4 +7473,8 @@ html:has(.e-stage.e-book),body.guest:has(.e-stage.e-book){background:#f0d9d3!imp
    shrank to 14px. ── */
 .e-maroon-botanical.e-navy-baroque.e-nv-painted.e-garden #programme .e-event .e-event-symbol{width:50px!important;height:46px!important;display:grid!important;place-items:center!important;overflow:visible!important}
 .e-maroon-botanical.e-navy-baroque.e-nv-painted.e-garden #programme .e-event .e-event-symbol img{width:auto!important;height:auto!important;max-width:50px!important;max-height:42px!important;object-fit:contain!important;margin:0!important}
+/* A landscape photo in a wide frame (the user, 9 Dec: their four photos in their order, the
+   second a landscape): the same ornate frame, 3:2 and wider, so the photo is not cropped to a
+   portrait. invitation.js marks the item is-wide from the photo's own size. */
+.e-garden .e-album-item.is-wide .e-album-frame{width:min(84cqw,340px);aspect-ratio:3/2}
 /* garden-hand:end */

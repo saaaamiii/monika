@@ -362,7 +362,7 @@ export function renderInvitation(root,data,options={}){
  const bilingual=languageSwitch&&data.bilingual===true&&!options.markupOnly;
  if(bilingual)design.language='khmer';
  else if(languageSwitch){
-   let saved;try{saved=sessionStorage.getItem('invitation-language:'+data.id);}catch{}
+   let saved;try{saved=sessionStorage.getItem('invitation-language:'+data.id+':'+(data.guestName||''));}catch{}
    // A personal link opens in its guest's language: a Khmer name (or one the couple
    // filed in Khmer) the Khmer letter, an English name the English. The guest's own
    // switch, once used, wins.
@@ -473,6 +473,17 @@ export function renderInvitation(root,data,options={}){
  // box (the guest's name on a personal link), the date and the place, in their
  // card's frame and sage flowers. It turns like a book's page onto the letter.
  const firstCard=book?(()=>{const who=data.guestName||'',kh=/[\u1780-\u17ff]/.test(who);
+  // An English link opens on an English cover (the user, 8 Dec: "design an english cover", then
+  // "maybe add calligraphy or a play of formatting and fonts"): the same book and page, their
+  // crest small at its head, THE WEDDING OF over their names in the team's calligraphy, the
+  // name box, the date as a block (weekday | day | month, the year beneath), the hour in words,
+  // the place, the button. Artwork by scripts/book_cover_en.py; the rest is live text.
+  const E=sourceData.letter?.english;
+  if(lang==='english'&&!bilingual&&E){
+   const place=String(E.place?.[0]||'').replace(/^At\s+/i,''),hall=String(E.place?.[1]||'').replace(/^\(\s*|\s*\)$/g,'');
+   const couple=`${E.groom||sourceData.partner1||''} and ${E.bride||sourceData.partner2||''}`;
+   const when=String(E.when?.[0]||'');
+   return `<div class="an-card is-first is-en" lang="en"><p class="an-en-kicker"><span>The Wedding of</span></p><h2 class="an-en-names" role="img" aria-label="${e(couple)}"></h2>${crest(data)}<p class="an-first-invite">You are cordially invited</p><p class="an-namebox">${who?`<strong lang="${kh?'km':'en'}">${e(who)}</strong>`:''}</p>${when?`<p class="an-en-when">${e(when)}</p>`:''}${place?`<p class="an-en-venue">${e(place)}</p>`:''}${hall?`<p class="an-en-hall">${e(hall)}</p>`:''}</div>`;}
   return `<div class="an-card is-first" lang="km"><h2 class="an-first-title">${e(K?.title||'សិរីមង្គលអាពាហ៍ពិពាហ៍')}</h2>${crest(data)}<p class="an-first-invite">សូមគោរពអញ្ជើញ</p><p class="an-namebox">${who?`<strong lang="${kh?'km':'en'}">${e(who)}</strong>`:''}</p>${(K?.cover||[]).map((l,i)=>`<p class="an-first-line${i===0?' is-date':''}">${kWords(l)}</p>`).join('')}</div>`;})():'';
  const dateRow=`<div class="e-date-row"><span>${monthName}</span><strong>${dayNumber}<small>${yearNumber}</small></strong><span>${e(prettyTime(data.time,lang)||(lang==='khmer'?'ម៉ោងនឹងជូនដំណឹង':'TIME TBC'))}</span></div>`;
  root.innerHTML=`${fontFace}<article class="e-stage e-continuous ${designClasses} e-${theme} ${wasOpen?'is-open':''} ${referenceFont?'e-has-font':''} ${frameArt?'e-has-frame':''} ${backgroundArt?'e-has-scene':''} ${forestOpening?'e-forest-opening':''} ${albumScene?'e-has-album-scene':''} ${reel?'e-nv-reel':''}${painted?' e-nv-painted':''}${straight?' e-straight':''}${skin?' e-'+skin:''}" style="${stageStyle}" aria-label="${t.stageAria}">
@@ -605,7 +616,7 @@ export function renderInvitation(root,data,options={}){
      const offset=section?scroller.scrollTop-section.offsetTop:0;
      const fields=[...root.querySelectorAll('.e-wish-form input,.e-wish-form textarea')].map(n=>[n.name,n.value]);
      const rsvpForm=root.querySelector('.e-rsvp-form'),rsvpFields=rsvpForm?{attending:rsvpForm.attending.value,party:rsvpForm.party.value,name:rsvpForm.name.value,note:rsvpForm.note.value}:null;
-     try{sessionStorage.setItem('invitation-language:'+data.id,next);}catch{}
+     try{sessionStorage.setItem('invitation-language:'+data.id+':'+(data.guestName||''),next);}catch{}   // per guest: another personal link opened in this tab opens in its own guest's language
      renderInvitation(root,sourceData,{...options,keepOpen:true,language:next});
      for(const [name,value]of fields){const input=root.querySelector('.e-wish-form [name="'+name+'"]');if(input)input.value=value;}
      const nextRsvp=root.querySelector('.e-rsvp-form');if(nextRsvp&&rsvpFields)fillRsvp(nextRsvp,rsvpFields);
@@ -766,8 +777,8 @@ export function renderInvitation(root,data,options={}){
  }
  if((kbach||book||garden)&&loader){
    const bar=loader.querySelector('i');
-   const pics=(garden?['/assets/pm-flap-tall.png','/assets/pm-paper-tex.webp','/assets/pm-garden-bl-ink.webp','/assets/pm-garden-br-ink.webp','/assets/nv-p-grain.webp','/assets/pm-garden-bl.webp','/assets/pm-garden-br.webp','/assets/pm-scroll.webp','/assets/pm-frame.png']:book?['/assets/an-cvm-top.webp','/assets/an-cvm-mid.webp','/assets/an-cvm-bot.webp','/assets/an-cvm-words.webp','/assets/an-florals.png','/assets/an-crest.png']:['/assets/kb-lattice-cover.webp','/assets/kb-cover-band.webp']).map(src=>{const im=new Image();im.src=src;return im;});
-   const all=[...stage.querySelectorAll('.e-gate img'),...pics];let n=0;const tick=()=>{if(bar)bar.style.transform=`scaleX(${Math.min(1,++n/(all.length+1)).toFixed(3)})`;};
+   const pics=(garden?['/assets/pm-flap-tall.png','/assets/pm-paper-tex.webp','/assets/pm-garden-bl-ink.webp','/assets/pm-garden-br-ink.webp','/assets/nv-p-grain.webp','/assets/pm-garden-bl.webp','/assets/pm-garden-br.webp','/assets/pm-scroll.webp','/assets/pm-frame.png']:book?['/assets/an-cvm-top.webp','/assets/an-cvm-mid.webp','/assets/an-cvm-bot.webp',...(lang==='english'&&!bilingual&&data.letter?.english?['/assets/an-cvm-words-en.webp','/assets/an-names-cover.webp']:['/assets/an-cvm-words.webp']),'/assets/an-florals.png','/assets/an-crest.png']:['/assets/kb-lattice-cover.webp','/assets/kb-cover-band.webp']).map(src=>{const im=new Image();im.src=src;return im;});
+   const all=[...stage.querySelectorAll('.e-gate img'),...(garden?stage.querySelectorAll('#album .e-album-item img'):[]),...pics];let n=0;const tick=()=>{if(bar)bar.style.transform=`scaleX(${Math.min(1,++n/(all.length+1)).toFixed(3)})`;};
    requestAnimationFrame(()=>Promise.all([...all.map(i=>(i.decode?i.decode():Promise.resolve()).catch(()=>{}).finally(tick)),(document.fonts?.ready||Promise.resolve()).finally(tick),...(gardenLight?[gardenLight]:[])]).then(loaded));
  }
  // Then the palace film (navy-palace-opening.js): it opens the gatefold
@@ -1126,7 +1137,10 @@ export function renderInvitation(root,data,options={}){
    stage.addEventListener('e-opened',()=>setTimeout(()=>{if(disposed)return;albumEl.querySelectorAll('.e-album-item:not(.is-in)').forEach(li=>{albumIO.unobserve(li);albumIO.observe(li);});},450));}
   else albumEl.querySelectorAll('.e-album-item').forEach(li=>li.classList.add('is-in'));
   // Decoded during the film, so no photo has to be decoded as it starts to move.
-  albumEl.querySelectorAll('.e-album-item img').forEach(i=>i.decode?.().catch(()=>{}));
+  // A landscape photo is marked is-wide once its size is known, so a design can give it a wide
+  // frame (the garden: the user, 9 Dec, a landscape second in their order). The garden's loader
+  // waits for these photos, so the class is on before the cover goes.
+  albumEl.querySelectorAll('.e-album-item img').forEach(i=>{const wide=()=>{if(i.naturalWidth>i.naturalHeight)i.closest('.e-album-item')?.classList.add('is-wide');};if(i.complete&&i.naturalWidth)wide();else i.addEventListener('load',wide,{once:true});i.decode?.().then(wide,()=>{});});
  }
  // The letter is a living page, not a printed one: its engraved borders sway
  // from their corners, and a swallow crosses over them every few seconds.

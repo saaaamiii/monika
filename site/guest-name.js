@@ -74,9 +74,10 @@ export function splitGuestLine(line) {
 }
 
 // The Khmer name the couple filed for an English nickname, if any — asked of the
-// site's wall (one name, never the list). Gives up quietly after a moment, so a
+// site's wall (one name, never the list). Waits up to 4s (a Netlify function can start cold;
+// at 1.5s a Khmer guest could get the English cover), then gives up quietly, so a
 // slow or absent wall only means the guest is greeted by their English name.
-export async function khmerForGuest(id, english, { wait = 1500 } = {}) {
+export async function khmerForGuest(id, english, { wait = 4000 } = {}) {
   const nick = String(english || '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
   if (!id || !nick) return '';
   try {
